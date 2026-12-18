@@ -105,7 +105,7 @@
   {% if entry.pdf %}
     [<a href="{{ entry.pdf | prepend: '/assets/pdf/' | prepend: site.baseurl | prepend: site.url }}" target="_blank">PDF</a>]
   {% endif %}
-  [<a download="{{ entry.key | slugify }}.bib" href="data:application/x-bibtex;charset=utf-8,{{ entry.bibtex | url_encode | replace: '+', '%20' }}">BibTeX</a>]
+  [<a aria-haspopup="dialog" aria-controls="bibtex-dialog" download="{{ entry.key | slugify }}.bib" href="data:application/x-bibtex;charset=utf-8,{{ entry.bibtex | url_encode | replace: '+', '%20' }}">BibTeX</a>]
   {% if entry.supp %}
     [<a href="{{ entry.supp | prepend: '/assets/pdf/' | prepend: site.baseurl | prepend: site.url }}" target="_blank">Supp</a>]
   {% endif %}

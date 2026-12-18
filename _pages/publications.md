@@ -12,3 +12,19 @@ Each count is the highest reported by [Google Scholar](https://scholar.google.co
   <h3 class="year">{{y}}</h3>
   {% bibliography -f papers -q @*[year={{y}}]* %}
 {% endfor %}
+
+<dialog id="bibtex-dialog" aria-labelledby="bibtex-heading">
+  <form method="dialog">
+    <header>
+      <h2 id="bibtex-heading">BibTeX</h2>
+      <button aria-label="Close">×</button>
+    </header>
+    <textarea readonly aria-label="BibTeX entry" spellcheck="false"></textarea>
+    <div class="bibtex-actions">
+      <a download>Download .bib</a>
+      <button type="button">Copy to clipboard</button>
+    </div>
+    <div role="status"></div>
+  </form>
+</dialog>
+<script defer src="{{ '/assets/js/bibtex.js' | relative_url }}"></script>
