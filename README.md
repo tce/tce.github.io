@@ -120,3 +120,18 @@ Style improvements and bug fixes are especially welcome.
 ## License
 
 The theme is available as open source under the terms of the [MIT License](https://opensource.org/licenses/MIT).
+
+### Automatic publication abstracts
+
+Each Jekyll build checks entries in `_bibliography/papers.bib` with a local
+`pdf` field and a missing or blank abstract. The build uses Poppler's
+`pdftotext` on the first two pages. For image-only PDFs, it can also use
+`pdftoppm` and Tesseract with English language data on the first page.
+On Ubuntu these tools are provided by `poppler-utils` and `tesseract-ocr`.
+
+The plugin looks for a matching title or US patent number, a labeled abstract,
+and a recognizable ending. It skips uncertain matches. It writes extracted
+abstracts back to the bibliography before the page renders. Review the diff
+and commit the new fields on `source` to retain them across checkouts.
+To refresh a previously accepted abstract, clear its value and rebuild.
+Run `bundle exec ruby bin/test-abstracts` to test extraction in isolation.

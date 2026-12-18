@@ -1,0 +1,25 @@
+# Run with bundle exec ruby bin/test-abstracts
+require "jekyll"
+require "tmpdir"
+require_relative "../_plugins/abstracts"
+
+Dir.mktmpdir do |root|
+  site = Jekyll::Site.new(Jekyll.configuration("source" => root, "quiet" => true))
+  Dir.mkdir(File.join(root, "_bibliography"))
+  Dir.mkdir(File.join(root, "assets"))
+  File.symlink(File.expand_path("../assets/pdf", __dir__), File.join(root, "assets/pdf"))
+  file = File.join(root, "_bibliography/papers.bib")
+  source = File.read(File.expand_path("../_bibliography/papers.bib", __dir__))
+  record = source[/^@\w+\{bhatt2017,.*?(?=^@)/m]
+  missing = record.sub(/^\tabstract = .*?\n/, "")
+  raise "Missing test fixture" if missing == record
+  mismatch = missing.sub("bhatt2017,", "other,").sub(/^\ttitle = \{[^,]+/, "\ttitle = {Unrelated}")
+  expected = record + mismatch
+  [missing, record.sub(/abstract = .*/, "abstract = {},")].each do |input|
+    File.write(file, input + mismatch)
+    2.times do
+      PublicationAbstracts.update(site)
+      raise "Unexpected bibliography update" unless File.read(file) == expected
+    end
+  end
+end
