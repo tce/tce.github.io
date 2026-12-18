@@ -105,6 +105,7 @@
   {% if entry.pdf %}
     [<a href="{{ entry.pdf | prepend: '/assets/pdf/' | prepend: site.baseurl | prepend: site.url }}" target="_blank">PDF</a>]
   {% endif %}
+  [<a download="{{ entry.key | slugify }}.bib" href="data:application/x-bibtex;charset=utf-8,{{ entry.bibtex | url_encode | replace: '+', '%20' }}">BibTeX</a>]
   {% if entry.supp %}
     [<a href="{{ entry.supp | prepend: '/assets/pdf/' | prepend: site.baseurl | prepend: site.url }}" target="_blank">Supp</a>]
   {% endif %}
@@ -116,6 +117,17 @@
   {% endif %}
   {% if entry.code %}
     [<a href="{{ entry.code }}" target="_blank">Code</a>]
+  {% endif %}
+  {% assign work = site.data.citations.works[entry.key] %}
+  {% if work and work.count > 0 %}
+    {% if work.source == "Semantic Scholar" %}
+      {% capture citation_url %}https://www.semanticscholar.org/paper/{{ work.id }}{% endcapture %}
+    {% elsif work.source == "OpenAlex" %}
+      {% capture citation_url %}https://openalex.org/{{ work.id }}{% endcapture %}
+    {% else %}
+      {% capture citation_url %}https://scholar.google.com/citations?view_op=view_citation&amp;user={{ site.scholar_userid }}&amp;citation_for_view={{ site.scholar_userid }}:{{ work.id }}{% endcapture %}
+    {% endif %}
+    · <a href="{{ citation_url }}" title="{{ work.source | default: 'Google Scholar' }}">{{ work.count }} citation{% unless work.count == 1 %}s{% endunless %}</a>
   {% endif %}
   </span>
 
