@@ -106,9 +106,6 @@
   {% endif %}
 
   <span class="links">
-  {% if entry.abstract %}
-    [<a class="abstract">Abs</a>]
-  {% endif %}
   {% if entry.arxiv %}
     [<a href="http://arxiv.org/abs/{{ entry.arxiv }}" target="_blank">arXiv</a>]
   {% endif %}
@@ -117,6 +114,10 @@
   {% endif %}
   {% if entry.pdf %}
     [<a href="{{ entry.pdf | prepend: '/assets/pdf/' | prepend: site.baseurl | prepend: site.url }}" target="_blank">PDF</a>]
+  {% endif %}
+  {% assign abstract = entry.abstract | strip %}
+  {% if abstract != empty %}
+    [<a href="#abstract-{{ entry.key }}" aria-haspopup="dialog" aria-controls="abstract-{{ entry.key }}">ABS</a>]
   {% endif %}
   [<a aria-haspopup="dialog" aria-controls="bibtex-dialog" download="{{ entry.key | slugify }}.bib" href="data:application/x-bibtex;charset=utf-8,{{ entry.bibtex | url_encode | replace: '+', '%20' }}">BibTeX</a>]
   {% if entry.supp %}
@@ -144,10 +145,14 @@
   {% endif %}
   </span>
 
-  <!-- Hidden abstract block -->
-  {% if entry.abstract %}
-  <span class="abstract hidden">
-    <p>{{ entry.abstract }}</p>
-  </span>
+  {% if abstract != empty %}
+  <dialog class="abstract-dialog" id="abstract-{{ entry.key }}" aria-labelledby="heading-{{ entry.key }}">
+    <header>
+      <h2 id="heading-{{ entry.key }}">Abstract</h2>
+      <form method="dialog"><button aria-label="Close">×</button></form>
+      <div class="citation">{{ reference | replace: 'https://doi.org/https://doi.org/', 'https://doi.org/' | replace_first: 'id="', 'id="apa-' }}</div>
+    </header>
+    <p>{{ abstract | escape }}</p>
+  </dialog>
   {% endif %}
 </div>
