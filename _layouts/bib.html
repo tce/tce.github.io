@@ -56,7 +56,20 @@
     {% endcomment %}
     {% assign note = entry.note | default: "" | strip %}
     {% assign note_head = note | slice: 0, 14 %}
-    {% if note_head == "US Patent App." or note_head == "US Application" %}
+    {% assign keywords = entry.keywords | split: "," %}
+    {% assign invited_talk = false %}
+    {% if type == "book" and entry.publisher %}
+      {% for keyword in keywords %}
+        {% assign tag = keyword | strip %}
+        {% if tag == "INVITED" or tag == "INVITED-LOCAL" %}
+          {% assign invited_talk = true %}
+          {% break %}
+        {% endif %}
+      {% endfor %}
+    {% endif %}
+    {% if invited_talk %}
+      <em>Invited talk at {{ entry.publisher }}</em>,
+    {% elsif note_head == "US Patent App." or note_head == "US Application" %}
       {% assign patent_no = note | remove_first: "US Patent App." | remove_first: "US Application" | strip | remove_first: "No." | strip %}
       <em>US Patent Application No. {{patent_no}}</em>,
     {% elsif note_head contains "US Patent" %}
