@@ -215,6 +215,7 @@ scholar:
   # preprocessing may conflict with MathJAX if the latter is enabled.
   # See https://github.com/alshedivat/al-folio/issues/357.
   bibtex_filters: [latex, smallcaps, superscript]
+  bibtex_skip_fields: [abstract, month_numeric, bdsk-file-1, bdsk-url-1, bdsk-url-2, date-added, date-modified, pdf]
 
   replace_strings: true
   join_strings: true

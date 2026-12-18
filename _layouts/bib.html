@@ -56,7 +56,20 @@
     {% endcomment %}
     {% assign note = entry.note | default: "" | strip %}
     {% assign note_head = note | slice: 0, 14 %}
-    {% if note_head == "US Patent App." or note_head == "US Application" %}
+    {% assign keywords = entry.keywords | split: "," %}
+    {% assign invited_talk = false %}
+    {% if type == "book" and entry.publisher %}
+      {% for keyword in keywords %}
+        {% assign tag = keyword | strip %}
+        {% if tag == "INVITED" or tag == "INVITED-LOCAL" %}
+          {% assign invited_talk = true %}
+          {% break %}
+        {% endif %}
+      {% endfor %}
+    {% endif %}
+    {% if invited_talk %}
+      <em>Invited talk at {{ entry.publisher }}</em>,
+    {% elsif note_head == "US Patent App." or note_head == "US Application" %}
       {% assign patent_no = note | remove_first: "US Patent App." | remove_first: "US Application" | strip | remove_first: "No." | strip %}
       <em>US Patent Application No. {{patent_no}}</em>,
     {% elsif note_head contains "US Patent" %}
@@ -93,9 +106,6 @@
   {% endif %}
 
   <span class="links">
-  {% if entry.abstract %}
-    [<a class="abstract">Abs</a>]
-  {% endif %}
   {% if entry.arxiv %}
     [<a href="http://arxiv.org/abs/{{ entry.arxiv }}" target="_blank">arXiv</a>]
   {% endif %}
@@ -105,6 +115,11 @@
   {% if entry.pdf %}
     [<a href="{{ entry.pdf | prepend: '/assets/pdf/' | prepend: site.baseurl | prepend: site.url }}" target="_blank">PDF</a>]
   {% endif %}
+  {% assign abstract = entry.abstract | strip %}
+  {% if abstract != empty %}
+    [<a href="#abstract-{{ entry.key }}" aria-haspopup="dialog" aria-controls="abstract-{{ entry.key }}">ABS</a>]
+  {% endif %}
+  [<a aria-haspopup="dialog" aria-controls="bibtex-dialog" download="{{ entry.key | slugify }}.bib" href="data:application/x-bibtex;charset=utf-8,{{ entry.bibtex | url_encode | replace: '+', '%20' }}">BibTeX</a>]
   {% if entry.supp %}
     [<a href="{{ entry.supp | prepend: '/assets/pdf/' | prepend: site.baseurl | prepend: site.url }}" target="_blank">Supp</a>]
   {% endif %}
@@ -117,12 +132,27 @@
   {% if entry.code %}
     [<a href="{{ entry.code }}" target="_blank">Code</a>]
   {% endif %}
+  {% assign work = site.data.citations.works[entry.key] %}
+  {% if work and work.count > 0 %}
+    {% if work.source == "Semantic Scholar" %}
+      {% capture citation_url %}https://www.semanticscholar.org/paper/{{ work.id }}{% endcapture %}
+    {% elsif work.source == "OpenAlex" %}
+      {% capture citation_url %}https://openalex.org/{{ work.id }}{% endcapture %}
+    {% else %}
+      {% capture citation_url %}https://scholar.google.com/citations?view_op=view_citation&amp;user={{ site.scholar_userid }}&amp;citation_for_view={{ site.scholar_userid }}:{{ work.id }}{% endcapture %}
+    {% endif %}
+    · <a href="{{ citation_url }}" title="{{ work.source | default: 'Google Scholar' }}">{{ work.count }} citation{% unless work.count == 1 %}s{% endunless %}</a>
+  {% endif %}
   </span>
 
-  <!-- Hidden abstract block -->
-  {% if entry.abstract %}
-  <span class="abstract hidden">
-    <p>{{ entry.abstract }}</p>
-  </span>
+  {% if abstract != empty %}
+  <dialog class="abstract-dialog" id="abstract-{{ entry.key }}" aria-labelledby="heading-{{ entry.key }}">
+    <header>
+      <h2 id="heading-{{ entry.key }}">Abstract</h2>
+      <form method="dialog"><button aria-label="Close">×</button></form>
+      <div class="citation">{{ reference | replace: 'https://doi.org/https://doi.org/', 'https://doi.org/' | replace_first: 'id="', 'id="apa-' }}</div>
+    </header>
+    <p>{{ abstract | escape }}</p>
+  </dialog>
   {% endif %}
 </div>

@@ -40,7 +40,7 @@
                 font-style: normal;
             }
         }
-        a.abstract, a.bibtex { cursor: pointer; }
+        a.bibtex { cursor: pointer; }
         .hidden {
             font-size: $small-font-size;
             max-height: 0px;
@@ -70,12 +70,6 @@
             -o-transition: 0.15s ease;
             transition: all 0.15s ease;
         }
-        span.abstract.hidden {
-            border: dashed 1px $background-color;
-        }
-        span.abstract.hidden.open {
-            border-color: $grey-color;
-        }
     }
     abbr {
         position: absolute;
@@ -85,4 +79,67 @@
 .star {
     color: $theme-color;
     font-style: normal;
+}
+
+#bibtex-dialog, .abstract-dialog {
+    width: min(42rem, 92vw);
+    box-sizing: border-box;
+    padding: 1.25rem;
+    border: 0;
+    border-radius: 8px;
+    color: $text-color;
+    box-shadow: 0 12px 48px rgba(0, 0, 0, .25);
+
+    &::backdrop { background: rgba(0, 0, 0, .45); }
+    form, h2 { margin: 0; }
+    header, .bibtex-actions {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: .75rem;
+        flex-wrap: wrap;
+    }
+    button {
+        cursor: pointer;
+        border: 0;
+        border-radius: 4px;
+        background: $theme-color;
+        color: white;
+        font: inherit;
+        padding: .5rem .85rem;
+    }
+    header button {
+        background: transparent;
+        color: inherit;
+        font-size: 1.6rem;
+        padding: 0 .4rem;
+    }
+    textarea {
+        display: block;
+        box-sizing: border-box;
+        width: 100%;
+        height: min(20rem, 48vh);
+        margin: 1rem 0;
+        padding: .8rem;
+        border: 1px solid $light-gray;
+        background: $pre-background-color;
+        font: .875rem/1.5 monospace;
+        resize: vertical;
+    }
+    [role="status"]:not(:empty) { margin-top: .75rem; }
+}
+
+.abstract-dialog {
+    max-height: 85vh;
+    overflow-wrap: anywhere;
+    line-height: 1.55;
+
+    .citation {
+        flex-basis: 100%;
+        font-size: .95rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid $light-gray;
+    }
+    .citation span { display: inline; }
+    p { margin: 1rem 0 0; white-space: pre-line; }
 }
